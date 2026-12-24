@@ -1,6 +1,7 @@
 # MuMu 900x1600, open WeChat Index comparison panel. Skip previously captured terms.
 param([int[]]$Indices,[string]$Dir,[int]$Index=0)
 $ErrorActionPreference='Stop'
+if(Test-Path "$Dir/paused"){throw "Paused for verification"}
 Add-Type -AssemblyName System.Drawing
 $d=(& $env:MUMU_MANAGER info -v all|ConvertFrom-Json)."$Index"
 if(!$d.is_android_started -or $d.adb_host_ip -ne '127.0.0.1'){throw 'Check MuMu'}

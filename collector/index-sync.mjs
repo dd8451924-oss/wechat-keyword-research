@@ -7,7 +7,10 @@ const {BASE_TOKEN,BASE_TABLE,PILOT_DIR}=process.env
 const file=n=>join(PILOT_DIR,n+'.json')
 const read=n=>JSON.parse(readFileSync(file(n),'utf8'))
 const ck=read('submit'), batch=read('index-reviewed')
-assert.equal(ck.stage,'done')
+const independent=ck.stage==='index-only'
+if(!independent)assert.equal(ck.stage,'done')
+assert.match(batch.date,/^\d{4}-\d{2}-\d{2}$/)
+assert.match(batch.day,/^\d{4}-\d{2}-\d{2}$/)
 const records=existsSync(file('index-checkpoint'))?read('index-checkpoint'):{}
 function api(cmd,...args){
   const res=JSON.parse(execFileSync('lark-cli',['base','+'+cmd,'--as','user','--format','json','--base-token',BASE_TOKEN,'--table-id',BASE_TABLE,...args],{encoding:'utf8',timeout:30000,maxBuffer:16000000}))
@@ -15,7 +18,7 @@ function api(cmd,...args){
   return res.data
 }
 const rows=pages(offset=>api('record-list','--limit','200','--offset',String(offset)))
-const word=read('observed').word
+const word=independent?null:read('observed').word
 const fields=['微信指数','7天平均指数','30天平均指数','7天趋势','30天趋势','搜一搜占比（%）','公众号占比（%）']
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const match=(k,a,b)=>k==='查询日期'?String(a).startsWith(b):same(a,b)
@@ -25,7 +28,8 @@ for(const [index,entry] of Object.entries(batch.values)){
   const found=rows.filter(r=>r.搜索关键词===term)
   assert.equal(found.length,1)
   const id=found[0].id
-  if(index==='seed')assert.equal(id,ck.id)
+  if(independent)assert.equal(id,ck.expected[Number(index)].id)
+  else if(index==='seed')assert.equal(id,ck.id)
   else assert.equal(found[0].来源关键词,word)
   const get=()=>pages(()=>api('record-get','--record-id',id))[0]
   const r=get()
@@ -39,7 +43,7 @@ for(const [index,entry] of Object.entries(batch.values)){
     for(const i of [3,4])assert.ok(['上涨','下降','平稳','波动','数据不足'].includes(data[i]))
     fields.forEach((k,i)=>want[k]=[3,4].includes(i)?[data[i]]:data[i])
     const note='指数日期 '+batch.day+'，查询日期 '+batch.date+'。来源为近30天，均值取自指数平均值图的精确提示，趋势按两段曲线判读。'
-    if(!r.备注 || r.备注===batch.previousNote || r.备注===note)want.备注=note
+    if(!r.备注 || (!independent && r.备注===batch.previousNote) || r.备注===note)want.备注=note
   }else{
     assert.equal(entry.confirmedEmpty,true)
     assert.ok(fields.every(k=>r[k]==null))
