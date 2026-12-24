@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微信指数 · 关键词核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#183a33;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1550px;padding:28px 3%}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1{font-size:28px;letter-spacing:.04em;margin:3px 0}
+small,p{color:#536e66}small{font-size:14px}p{margin:9px 0 18px}strong{font-size:23px;font-weight:600;color:#007456}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 0}button,input,select{border:1px solid #c8d6ce;background:white;border-radius:8px;padding:9px 13px;color:inherit;font:inherit}button,select,th{cursor:pointer}button:hover,th:hover{background:#d8f2e9}input{width:min(310px,100%)}#count{margin-left:auto}
+section{overflow:auto;max-height:65vh;background:white;border:1px solid #dfe7e1;border-radius:12px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap}td,th{text-align:right;padding:12px 14px;border-bottom:1px solid #edf1ef}th{position:sticky;top:0;background:#e2ede7;z-index:2;font-weight:600}td:first-child,th:first-child{position:sticky;left:0;text-align:left;z-index:1;background:white}th:first-child{background:#e2ede7;z-index:3}td:first-child{font-weight:600}tr:hover td{background:#ecf9f3}td:nth-child(3){color:#087958}.empty td:not(:first-child){color:#74827f}.up{color:#a34814}.down{color:#286395}
+</style>
+<main><header><div><small>07D　/　指数日 INDEXDAY　·　查询日 QUERYDATE</small><h1>关键词指数核验</h1></div><div id="summary"></div></header>
+<nav><input id="q" type="search" placeholder="搜索关键词或来源关键词" aria-label="搜索"><select id="group" aria-label="分组"><option value="">全部分组</option></select><select id="status" aria-label="查询状态"><option value="">所有状态</option><option>已查询</option><option>暂无数据</option></select><select id="parent" aria-label="来源路径"><option value="">全部来源路径</option></select><button id="reset">重置</button><span id="count"></span></nav>
+<section><table><thead><tr id="head"></tr></thead><tbody id="results"></tbody></table></section>
+<p>点击表头排序。指数不等于搜索次数。来源占比取近 30 天，两项无需相加至 100%。趋势按曲线形状判读。横线表示未提供数值，0 表示页面明确为零。</p>
+</main>
+<script>
+const rows=/*DATA*/[], el=id=>document.getElementById(id)
+const columns=['搜索关键词','分组','状态','单日指数','7 天均值','30 天均值','7 天趋势','30 天趋势','搜一搜','公众号','来源关键词','发现渠道']
+const n=rows.filter(x=>x[2]==='已查询').length
+el('summary').innerHTML='<strong>'+rows.length+'</strong> 词　已查询 <strong>'+n+'</strong>　暂无数据 <strong>'+(rows.length-n)+'</strong>'
+for(const g of new Set(rows.map(r=>r[1])))if(g)el('group').add(new Option(g,g))
+for(const p of new Set(rows.map(r=>r[10])))if(p)el('parent').add(new Option(p+' 及发现词',p))
+let by=5,dir=-1
+function render(){
+ const query=el('q').value.trim().toLowerCase(),group=el('group').value,status=el('status').value
+ const match=rows.filter(r=>(!el('parent').value||r[10]===el('parent').value||r[0]===el('parent').value)&&(!group||r[1]===group)&&(!status||r[2]===status)&&(r[0]+' '+r[10]).toLowerCase().includes(query))
+ match.sort((a,b)=>a[by]==null?Number(b[by]!=null):b[by]==null?-1:dir*(typeof a[by]==='number'?a[by]-b[by]:a[by].localeCompare(b[by],'zh')))
+ el('count').textContent='显示 '+match.length+' / '+rows.length
+ el('head').replaceChildren(...columns.map((name,i)=>{const h=document.createElement('th');h.textContent=name+(i===by?(dir<0?' ↓':' ↑'):'');h.onclick=()=>{dir=by===i?-dir:-1;by=i;render()};return h}))
+ el('results').replaceChildren(...match.map(r=>{const tr=document.createElement('tr');if(r[2]==='暂无数据')tr.className='empty';r.forEach((v,i)=>{const cell=tr.insertCell();cell.textContent=v==null||v===''?'—':typeof v==='number'?i===8||i===9?v.toFixed(2)+'%':v.toLocaleString('zh-CN'):v;if(v==='上涨')cell.className='up';if(v==='下降')cell.className='down'});return tr}))
+}
+for(const k of ['q','group','status','parent'])el(k).oninput=render
+el('reset').onclick=()=>{for(const k of ['q','group','status','parent'])el(k).value='';by=5;dir=-1;render()}
+render()
+</script></html>

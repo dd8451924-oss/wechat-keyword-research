@@ -58,7 +58,12 @@ for(const [index,entry] of Object.entries(batch.values)){
     if(process.argv[2]!=='--apply'){console.log(index,'preview',Object.keys(patch).length);continue}
     api('record-upsert','--record-id',id,'--json',JSON.stringify(patch))
   }
-  const result=get()
+  let result=get()
+  for(const delay of [1200,3000]){
+    if(Object.entries(want).every(([k,v])=>match(k,result[k],v)))break
+    await new Promise(resolve=>setTimeout(resolve,delay))
+    result=get()
+  }
   assert.ok(result.id===id&&result.搜索关键词===term)
   for(const [k,v] of Object.entries(want))if(!match(k,result[k],v))throw Error('Readback '+k)
   for(const k of ['采集任务状态','累计搜索次数','是否继续拓词','来源关键词'])assert.deepEqual(result[k],r[k])

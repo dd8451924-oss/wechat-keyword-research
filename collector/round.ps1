@@ -118,4 +118,3 @@ for($i=$Start;$i -le $End;$i++){
  Send-Guest 'input tap 125 376'
  Start-Sleep -Milliseconds 700
 }
-
