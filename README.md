@@ -1,6 +1,8 @@
 # Automate WeChat keyword research and sync results to Feishu Base
 
-We are looking for collaborators to validate WeChat Search (微信搜一搜) and WeChat Index (微信指数) collection on a dedicated Windows desktop running an Android emulator. Editors need to compare search demand, identify underserved topics and select target keywords for WeChat Official Account articles.
+**Emulator PC (B)** — Read [AGENTS.md](AGENTS.md), [TASKS.md](TASKS.md) and the [data contract](接口规范.md). Start with B1. Keep all live data outside this public repository.
+
+Two Codex sessions operated by the same owner will validate WeChat Search (微信搜一搜) and WeChat Index (微信指数) collection on a dedicated Windows desktop running an Android emulator. Editors need to compare search demand, identify underserved topics and select target keywords for WeChat Official Account articles.
 
 ## Scope and deployment
 
@@ -25,6 +27,6 @@ We are looking for collaborators to validate WeChat Search (微信搜一搜) and
 - [ ] Verify writes in a test Base before production rollout. Provide setup instructions, a sample configuration with placeholders and reproducible tests using synthetic data.
 - [ ] After the pilot, process all 166 original records and continue expanding new terms. Report completed, partial, unavailable and blocked records separately, alongside newly discovered and duplicate terms.
 
-## Current status and collaboration request
+## Current status and handoff
 
-Local prototypes have read the original queue, tested multi-level deduplication on synthetic inputs and previewed selected updates. Emulator collection, live writes and unattended operation remain unverified. The first contribution we need is a feasibility report showing which fields are accessible on the target emulator, which require visual recognition and which still require manual review.
+Local prototypes have read the original queue, tested multi-level deduplication on synthetic inputs and previewed selected updates. Emulator collection, live writes and unattended operation remain unverified. The first deliverable from the emulator PC is a feasibility report showing which fields are accessible on the target emulator, which require visual recognition and which still require manual review.
