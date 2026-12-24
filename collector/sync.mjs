@@ -10,7 +10,8 @@ const obs=read('observed.json'), ck=read('submit.json')
 assert.equal(obs.id,ck.id)
 assert.equal(obs.word,PILOT_WORD)
 assert.ok(['submitted','done'].includes(ck.stage))
-const apply=process.argv[2]==='--apply' && ck.stage==='submitted'
+const reconcile=process.argv[2]==='--reconcile' && ck.stage==='done'
+const apply=reconcile || (process.argv[2]==='--apply' && ck.stage==='submitted')
 const status=r=>r.采集任务状态?.[0]
 function api(cmd,...args){
   const result=JSON.parse(execFileSync('lark-cli',['base','+'+cmd,'--base-token',BASE_TOKEN,'--table-id',BASE_TABLE,'--as','user','--format','json',...args],{encoding:'utf8',maxBuffer:16000000,timeout:30000}))
@@ -56,7 +57,17 @@ if(original.累计搜索次数!==obs.targetCount){
 console.log({fields:Object.keys(patch),add:plan.candidates.length,duplicates:plan.duplicates.length})
 if(!apply)process.exit(0)
 assert.ok(ck.expected || (plan.candidates.length===Number(process.env.EXPECTED_NEW) && Object.keys(patch).length===Number(process.env.EXPECTED_FIELDS)))
-assert.equal(status(original),'执行中')
+const requiredStatus=reconcile?'成功':'执行中'
+assert.equal(status(original),requiredStatus)
+if(reconcile){
+  assert.equal(Object.keys(patch).length,0)
+  assert.equal(plan.candidates.length,Number(process.env.EXPECTED_NEW))
+  for(const r of plan.candidates){
+    if(!ck.expected.some(x=>x.搜索关键词===r.搜索关键词))
+      ck.expected.push({...r,首次发现时间:r.发现渠道[0]==='微信下拉联想'?obs.first:obs.second})
+  }
+  save()
+}
 if(!ck.expected){
   ck.expected=plan.candidates.map(r=>({...r,首次发现时间:r.发现渠道[0]==='微信下拉联想'?obs.first:obs.second}))
   ck.patch=patch
@@ -79,7 +90,7 @@ for(const candidate of ck.expected){
   const match=current.filter(r=>key(r.搜索关键词||'')===key(candidate.搜索关键词))
   if(match.length){assert.equal(match.length,1);verify(match[0],candidate);if(ck.pending===candidate.搜索关键词){delete ck.pending;save()}continue}
   const parent=current.find(r=>r.id===obs.id)
-  assert.equal(status(parent),'执行中')
+  assert.equal(status(parent),requiredStatus)
   assert.ok(preview(current,parent,obs).candidates.some(c=>c.搜索关键词===candidate.搜索关键词))
   if(ck.pending)throw Error('Resolve pending write')
   ck.pending=candidate.搜索关键词
@@ -106,9 +117,9 @@ for(const c of ck.expected){
 const final=seed()
 verify(final,ck.patch)
 if(before.微信相关搜索)assert.equal(final.微信相关搜索,before.微信相关搜索)
-assert.equal(status(final),'执行中')
+assert.equal(status(final),requiredStatus)
 assert.equal(preview(list(),final,obs).candidates.length,0)
-update({采集任务状态:['成功']})
+if(!reconcile)update({采集任务状态:['成功']})
 ck.stage='done'
 save()
 console.log('Verified pilot and replay')

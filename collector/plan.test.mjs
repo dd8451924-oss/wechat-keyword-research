@@ -6,7 +6,7 @@ const seed={id:'demo',搜索关键词:'示例',拓词轮次:['初始词'],微信
 const obs={word:'示例',dropdown:['示例','旧词','Ａ b','ab'],related:['AB','新词']}
 test('preserve original, deduplicate cycles, history and replay',()=>{
   const p=preview([seed],seed,obs)
-  assert.deepEqual(p.candidates.map(r=>r.搜索关键词),['Ａ b','新词'])
+  assert.deepEqual(p.candidates.map(r=>r.搜索关键词),['旧词','Ａ b','新词'])
   assert.equal(p.fill.微信相关搜索,undefined)
   assert.equal(preview([seed,...p.candidates],seed,obs).candidates.length,0)
   assert.deepEqual(preview([seed],seed,{word:'示例'}).fill,{})

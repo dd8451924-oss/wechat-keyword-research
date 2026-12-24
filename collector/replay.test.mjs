@@ -21,3 +21,13 @@ test('Feishu single-select arrays, partial create followed by replay',()=>{
   rows.push(...b)
   assert.equal(preview(rows,seed,obs).candidates.length,0)
 })
+test('v3 keeps historical mentions eligible and plans index checks for old hits',()=>{
+  const seed={id:'demo',搜索关键词:'示例',拓词轮次:['初始词'],微信相关搜索:'历史提及、未再出现'}
+  const rows=[seed,{id:'prior',搜索关键词:'已建档'}]
+  const obs={word:'示例',dropdown:['已建档','历史提及'],related:['历史提及','新发现']}
+  const p=preview(rows,seed,obs)
+  assert.deepEqual(p.indexWords,['示例','已建档','历史提及','新发现'])
+  assert.deepEqual(p.historyOnly,['未再出现'])
+  assert.equal(p.candidates.length,2)
+  assert.equal(preview([...rows,...p.candidates],seed,obs).candidates.length,0)
+})
