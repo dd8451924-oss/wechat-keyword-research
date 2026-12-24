@@ -1,6 +1,6 @@
 import {read,list,api,save} from './search-jobs.mjs'
 import assert from 'node:assert/strict'
-const rows=list(),last=read('articleVerified')
+const rows=list(),last=read(process.argv[2]==='followup'?'nineVerified':'articleVerified')
 const candidates=rows.filter(r=>r.推荐关键词?.[0]==='备选'&&r.综合权重&&r.内容缺口依据)
 assert.ok(candidates.length>=3)
 const changes={}
