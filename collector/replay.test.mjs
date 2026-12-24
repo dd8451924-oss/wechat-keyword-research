@@ -31,3 +31,12 @@ test('v3 keeps historical mentions eligible and plans index checks for old hits'
   assert.equal(p.candidates.length,2)
   assert.equal(preview([...rows,...p.candidates],seed,obs).candidates.length,0)
 })
+import {indexQueue} from './index-queue.mjs'
+test('index jobs ignore search queue and round, resume by exact ID, date and word',()=>{
+  const rows=['甲','乙','丙','丁','Ａ','a'].map((word,i)=>({id:String(i),搜索关键词:word,拓词轮次:['第二轮'],是否继续拓词:false}))
+  const ck={0:{date:'D',term:'甲',status:'暂无数据'},1:{date:'D',term:'乙',status:'失败'},2:{date:'C',term:'丙',status:'已查询'}}
+  const q=indexQueue(rows,['丁'],ck,'D')
+  assert.deepEqual(q.pending.map(r=>r.搜索关键词),['丁','乙','丙'])
+  assert.equal(q.review.length,2)
+  assert.equal(q.done.length,1)
+})
