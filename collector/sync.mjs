@@ -104,7 +104,7 @@ for(const candidate of ck.expected){
 }
 const discovered=list('--view-id','⑧自动发现新词')
 const allRows=list()
-const queued=list("--view-id","⑦模拟器采集任务")
+const queued=list("--view-id","⑦微信采集任务")
 assert.ok(!queued.some(r=>r.id===obs.id))
 for(const c of ck.expected){
   const r=discovered.find(r=>r.搜索关键词===c.搜索关键词)

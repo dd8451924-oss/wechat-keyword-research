@@ -1,3 +1,4 @@
+import {classifyNew,assess} from './discovery.mjs'
 import {get,patch,api,list,read,save,jobs} from './search-jobs.mjs'
 import {key,preview} from './plan.mjs'
 import {readFileSync,statSync} from 'node:fs'
@@ -13,12 +14,12 @@ const check=()=>{
 }
 const r=check(), obs={...d,related:c.related}
 assert.ok(d.word===r.搜索关键词&&Array.isArray(d.dropdown)&&Array.isArray(c.related))
-const p=preview(list(),r,obs)
+const catalog=list(),p=preview(catalog,r,obs)
 const link=readFileSync(file('.link'),'utf8').trim()
 assert.ok(/^https:\/\/mp\.weixin\.qq\.com\/s\?__biz=[\w=]+&mid=\d+&idx=\d+&sn=[0-9a-f]+$/.test(link))
 if(!r.对标文章链接)p.fill.对标文章链接=link
 if(!c.plan){
- c.plan={...p,newRows:p.candidates.filter(x=>!c.hold?.includes(x.搜索关键词)).map(x=>({...x,首次发现时间:date(x.发现渠道[0]==='微信下拉联想'?'d.png':'r.png')}))}
+ c.plan={...p,newRows:p.candidates.filter(x=>!c.hold?.includes(x.搜索关键词)).map(x=>({...classifyNew(catalog,x),首次发现时间:date(x.发现渠道[0]==='微信下拉联想'?'d.png':'r.png')}))}
  save(i,c)
 }
 const {newRows,fill}=c.plan
@@ -52,6 +53,7 @@ for(const x of newRows){
 }
 const found=list('--view-id','⑧自动发现新词'), final=check()
 const all=list();for(const x of newRows){const id=verify(all,x);assert.ok(found.some(y=>y.id===id&&y.搜索关键词===x.搜索关键词))}
+save(i+'-index-review',all.filter(x=>c.indexQueue?.[x.id]).map(x=>({id:x.id,word:x.搜索关键词,status:assess(all,x),classificationReview:!x.词级?.length})))
 for(const [k,v] of Object.entries(fill))assert.deepEqual(final[k],v)
 patch(j,{采集任务状态:['成功']})
 c.stage='done';save(i,c)

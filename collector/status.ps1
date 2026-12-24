@@ -14,7 +14,7 @@ function Read-PilotRow {
   if($row.搜索关键词 -cne $env:PILOT_WORD -or $row.拓词轮次 -notcontains '初始词' -or !$row.ContainsKey('采集任务状态')){throw 'Wrong seed'}
   $row
 }
-$q=Invoke-BaseReadWrite @('+record-list','--view-id','⑦模拟器采集任务','--limit','200')
+$q=Invoke-BaseReadWrite @('+record-list','--view-id','⑦微信采集任务','--limit','200')
 if($q.has_more){throw 'Review queue'}
 $row=Read-PilotRow
 if($row.采集任务状态 -notcontains $To){
@@ -24,6 +24,6 @@ if($row.采集任务状态 -notcontains $To){
   Invoke-BaseReadWrite @('+record-upsert','--record-id',$RecordId,'--json',$payload) | Out-Null
 }
 if((Read-PilotRow).采集任务状态 -notcontains $To){throw 'Status not verified'}
-$q=Invoke-BaseReadWrite @('+record-list','--view-id','⑦模拟器采集任务','--limit','200')
+$q=Invoke-BaseReadWrite @('+record-list','--view-id','⑦微信采集任务','--limit','200')
 if($q.has_more -or (($q.record_id_list -contains $RecordId) -ne ($To -eq '待执行'))){throw 'Review view membership'}
 "Verified $To"

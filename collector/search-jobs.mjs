@@ -13,7 +13,7 @@ export function api(cmd,...args){
  return x.data
 }
 export const list=(...args)=>pages(offset=>api('record-list','--limit','200','--offset',String(offset),...args))
-const queue=()=>list('--view-id','⑦模拟器采集任务')
+const queue=()=>list('--view-id','⑦微信采集任务')
 const status=r=>r.采集任务状态?.[0]
 const [cmd,i]=process.argv.slice(2)
 export const jobs=read('jobs')
