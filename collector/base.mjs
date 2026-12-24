@@ -42,7 +42,7 @@ export function snapshot(base,table,word){
   const queue=view('⑦',['采集任务状态','intersects',['待执行']])
   const found=view('⑧',['拓词轮次','intersects',['第一轮','第二轮']])
   const seed=matches[0]
-  return {rows,seed,queue,found,ready:seed.采集任务状态==='待执行' && queue.some(r=>r.id===seed.id && r.搜索关键词===word)}
+  return {rows,seed,queue,found,ready:[seed.采集任务状态].flat().includes('待执行') && queue.some(r=>r.id===seed.id && r.搜索关键词===word)}
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const s=snapshot(process.env.BASE_TOKEN,process.env.BASE_TABLE,process.env.PILOT_WORD)
